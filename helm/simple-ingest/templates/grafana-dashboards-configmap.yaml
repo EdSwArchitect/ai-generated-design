@@ -1,0 +1,12 @@
+{{- if .Values.grafana.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "simple-ingest.fullname" . }}-grafana-dashboards
+  labels:
+    {{- include "simple-ingest.labels" . | nindent 4 }}
+    app.kubernetes.io/component: grafana
+data:
+  goober-dashboard.json: |
+{{ .Files.Get "dashboards/goober-dashboard.json" | nindent 4 }}
+{{- end }}

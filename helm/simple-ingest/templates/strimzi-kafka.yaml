@@ -1,0 +1,51 @@
+{{- if .Values.strimziKafka.enabled }}
+# Strimzi Kafka cluster (KRaft, plain listener)
+# Deploys to strimzi namespace where the operator watches - install operator first:
+#   helm install strimzi https://github.com/strimzi/strimzi-kafka-operator/releases/download/0.50.1/strimzi-kafka-operator-helm-3-chart-0.50.1.tgz -n strimzi --create-namespace
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaNodePool
+metadata:
+  name: combined
+  namespace: {{ .Values.strimziKafka.namespace }}
+  labels:
+    strimzi.io/cluster: {{ .Values.strimziKafka.clusterName }}
+spec:
+  replicas: {{ .Values.strimziKafka.replicas }}
+  roles:
+    - controller
+    - broker
+  storage:
+    type: jbod
+    volumes:
+      - id: 0
+        type: {{ .Values.strimziKafka.storage.type }}
+        {{- if eq .Values.strimziKafka.storage.type "persistent-claim" }}
+        size: {{ .Values.strimziKafka.storage.size }}
+        deleteClaim: false
+        {{- end }}
+        kraftMetadata: shared
+---
+apiVersion: kafka.strimzi.io/v1
+kind: Kafka
+metadata:
+  name: {{ .Values.strimziKafka.clusterName }}
+  namespace: {{ .Values.strimziKafka.namespace }}
+spec:
+  kafka:
+    version: {{ .Values.strimziKafka.kafkaVersion }}
+    metadataVersion: {{ .Values.strimziKafka.metadataVersion }}
+    listeners:
+      - name: plain
+        port: 9092
+        type: internal
+        tls: false
+    config:
+      offsets.topic.replication.factor: {{ .Values.strimziKafka.replicas }}
+      transaction.state.log.replication.factor: {{ .Values.strimziKafka.replicas }}
+      transaction.state.log.min.isr: 1
+      default.replication.factor: {{ .Values.strimziKafka.replicas }}
+      min.insync.replicas: 1
+  entityOperator:
+    topicOperator: {}
+    userOperator: {}
+{{- end }}

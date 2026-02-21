@@ -1,0 +1,6 @@
+com/goober/ingestor/metrics/MetricsServer.class
+com/goober/ingestor/repository/GooberRecordRepository.class
+com/goober/ingestor/JsonIngestorMain.class
+com/goober/ingestor/consumer/JsonIngestConsumer.class
+com/goober/ingestor/schema/DatabaseSchemaInitializer.class
+com/goober/ingestor/config/AppConfig.class

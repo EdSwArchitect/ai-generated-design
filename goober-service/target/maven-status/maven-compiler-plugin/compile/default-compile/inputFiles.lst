@@ -1,0 +1,7 @@
+/Users/edwinbrown/ai-playground/generated-design-java/goober-service/src/main/java/com/goober/goober/GooberMain.java
+/Users/edwinbrown/ai-playground/generated-design-java/goober-service/src/main/java/com/goober/goober/config/AppConfig.java
+/Users/edwinbrown/ai-playground/generated-design-java/goober-service/src/main/java/com/goober/goober/handler/GooberHandler.java
+/Users/edwinbrown/ai-playground/generated-design-java/goober-service/src/main/java/com/goober/goober/metrics/MetricsServer.java
+/Users/edwinbrown/ai-playground/generated-design-java/goober-service/src/main/java/com/goober/goober/repository/GooberReadRepository.java
+/Users/edwinbrown/ai-playground/generated-design-java/goober-service/src/main/java/com/goober/goober/repository/GooberWriteRepository.java
+/Users/edwinbrown/ai-playground/generated-design-java/goober-service/src/main/java/com/goober/goober/schema/DatabaseSchemaInitializer.java

@@ -1,0 +1,16 @@
+# Prometheus config for Docker Compose
+# Scrapes goober-service and json-ingestor (Docker network when full stack; host.docker.internal for Option B)
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "goober-service"
+    static_configs:
+      - targets: ["goober-service:9090", "host.docker.internal:9090"]
+    metrics_path: /metrics
+
+  - job_name: "json-ingestor"
+    static_configs:
+      - targets: ["json-ingestor:9091", "host.docker.internal:9091"]
+    metrics_path: /metrics

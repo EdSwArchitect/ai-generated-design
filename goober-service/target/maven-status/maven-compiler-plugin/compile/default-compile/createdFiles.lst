@@ -1,0 +1,11 @@
+com/goober/goober/repository/GooberReadRepository.class
+com/goober/goober/repository/GooberWriteRepository$2.class
+com/goober/goober/repository/GooberReadRepository$1.class
+com/goober/goober/schema/DatabaseSchemaInitializer.class
+com/goober/goober/handler/GooberHandler.class
+com/goober/goober/repository/GooberReadRepository$2.class
+com/goober/goober/config/AppConfig.class
+com/goober/goober/repository/GooberWriteRepository.class
+com/goober/goober/GooberMain.class
+com/goober/goober/metrics/MetricsServer.class
+com/goober/goober/repository/GooberWriteRepository$1.class

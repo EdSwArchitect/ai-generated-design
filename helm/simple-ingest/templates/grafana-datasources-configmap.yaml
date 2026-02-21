@@ -1,0 +1,24 @@
+{{- if .Values.grafana.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "simple-ingest.fullname" . }}-grafana-datasources
+  labels:
+    {{- include "simple-ingest.labels" . | nindent 4 }}
+    app.kubernetes.io/component: grafana
+data:
+  datasources.yaml: |
+    apiVersion: 1
+    {{- if .Values.prometheus.enabled }}
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        uid: prometheus
+        access: proxy
+        url: http://{{ include "simple-ingest.fullname" . }}-prometheus:{{ .Values.prometheus.service.port }}
+        isDefault: true
+        editable: false
+    {{- else }}
+    datasources: []
+    {{- end }}
+{{- end }}

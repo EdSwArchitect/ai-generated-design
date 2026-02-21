@@ -1,0 +1,15 @@
+{{- if and .Values.strimziKafka.enabled .Values.strimziKafka.bridge.enabled }}
+# Strimzi Kafka Bridge - HTTP REST API for Kafka
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaBridge
+metadata:
+  name: {{ include "simple-ingest.fullname" . }}-bridge
+  namespace: {{ .Values.strimziKafka.namespace }}
+  labels:
+    {{- include "simple-ingest.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.strimziKafka.bridge.replicas }}
+  bootstrapServers: {{ .Values.strimziKafka.clusterName }}-kafka-bootstrap.{{ .Values.strimziKafka.namespace }}.svc.cluster.local:9092
+  http:
+    port: {{ .Values.strimziKafka.bridge.port }}
+{{- end }}

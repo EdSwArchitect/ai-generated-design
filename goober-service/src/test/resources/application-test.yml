@@ -1,0 +1,8 @@
+goober:
+  read-datasource:
+    url: jdbc:postgresql://localhost:5432/goober_test
+  write-datasource:
+    url: jdbc:postgresql://localhost:5432/goober_test
+  datasource:
+    username: goober
+    password: goober_secret

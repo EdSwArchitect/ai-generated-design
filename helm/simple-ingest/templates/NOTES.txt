@@ -1,0 +1,45 @@
+Simple Ingest Service has been deployed.
+
+{{- if .Values.strimziKafka.enabled }}
+Note: Strimzi Kafka requires the Strimzi operator. Install with:
+  helm install strimzi https://github.com/strimzi/strimzi-kafka-operator/releases/download/0.50.1/strimzi-kafka-operator-helm-3-chart-0.50.1.tgz -n strimzi --create-namespace
+{{- end }}
+
+1. Port-forward to access the Goober REST API:
+   kubectl port-forward svc/{{ include "simple-ingest.fullname" . }}-goober 8080:8080
+
+2. Test the API:
+   curl http://localhost:8080/api/health
+   curl http://localhost:8080/api/goobers
+   curl -X POST http://localhost:8080/api/goobers -H "Content-Type: application/json" \
+     -d '{"data":{"name":"test","value":42}}'
+
+{{- if .Values.postgres.enabled }}
+
+3. PostgreSQL (with PostGIS):
+   kubectl port-forward svc/{{ include "simple-ingest.fullname" . }}-postgres 5432:5432
+{{- end }}
+
+{{- if .Values.prometheus.enabled }}
+
+4. Prometheus:
+   kubectl port-forward svc/{{ include "simple-ingest.fullname" . }}-prometheus 9099:9090
+   Open http://localhost:9099
+{{- end }}
+
+{{- if and .Values.strimziKafka.enabled .Values.strimziKafka.bridge.enabled }}
+
+5. Kafka Bridge (HTTP REST API):
+   kubectl port-forward svc/{{ include "simple-ingest.fullname" . }}-bridge-bridge {{ .Values.strimziKafka.bridge.port }}:8080
+   POST /topics/json-ingest/records to produce messages
+{{- end }}
+
+{{- if .Values.grafana.enabled }}
+
+6. Grafana (admin / {{ .Values.grafana.adminPassword }}):
+   kubectl port-forward svc/{{ include "simple-ingest.fullname" . }}-grafana 3000:3000
+   Open http://localhost:3000 - dashboard "Goober & JSON Ingestor" is auto-provisioned
+{{- end }}
+
+7. Check pod status:
+   kubectl get pods -l app.kubernetes.io/instance={{ .Release.Name }}

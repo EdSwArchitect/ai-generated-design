@@ -1,0 +1,13 @@
+{{- if and .Values.strimziKafka.enabled .Values.jsonIngestor.enabled }}
+# KafkaTopic CR - Topic Operator creates the topic (replaces kafka-topic-job)
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: json-ingest
+  namespace: {{ .Values.strimziKafka.namespace }}
+  labels:
+    strimzi.io/cluster: {{ .Values.strimziKafka.clusterName }}
+spec:
+  partitions: {{ .Values.strimziKafka.topicPartitions }}
+  replicas: {{ .Values.strimziKafka.replicas }}
+{{- end }}

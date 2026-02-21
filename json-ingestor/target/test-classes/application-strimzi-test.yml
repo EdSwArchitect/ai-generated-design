@@ -1,0 +1,12 @@
+app:
+  kafka:
+    enabled: false
+    topic: json-ingest-strimzi-test
+
+spring:
+  kafka:
+    consumer:
+      group-id: strimzi-test-group
+      auto-offset-reset: earliest
+      properties:
+        security.protocol: PLAINTEXT

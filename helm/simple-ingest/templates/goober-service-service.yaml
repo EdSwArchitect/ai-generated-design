@@ -1,0 +1,21 @@
+{{- if .Values.gooberService.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "simple-ingest.fullname" . }}-goober
+  labels:
+    {{- include "simple-ingest.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.gooberService.service.type }}
+  ports:
+    - port: {{ .Values.gooberService.service.httpPort }}
+      targetPort: http
+      protocol: TCP
+      name: http
+    - port: {{ .Values.gooberService.service.metricsPort }}
+      targetPort: metrics
+      protocol: TCP
+      name: metrics
+  selector:
+    app.kubernetes.io/name: {{ include "simple-ingest.name" . }}-goober
+{{- end }}

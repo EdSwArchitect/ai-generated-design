@@ -1,0 +1,75 @@
+{{- if .Values.jsonIngestor.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "simple-ingest.fullname" . }}-ingestor
+  labels:
+    {{- include "simple-ingest.labels" . | nindent 4 }}
+    app.kubernetes.io/component: json-ingestor
+spec:
+  replicas: {{ .Values.jsonIngestor.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "simple-ingest.name" . }}-ingestor
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "simple-ingest.name" . }}-ingestor
+        {{- include "simple-ingest.selectorLabels" . | nindent 8 }}
+    spec:
+      initContainers:
+        - name: wait-for-postgres
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              echo "Waiting for Postgres..."
+              until nc -z {{ include "simple-ingest.fullname" . }}-postgres 5432; do
+                sleep 2
+              done
+              echo "Postgres is ready"
+        - name: wait-for-kafka
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              echo "Waiting for Kafka..."
+              until nc -z {{ .Values.strimziKafka.clusterName }}-kafka-bootstrap.{{ .Values.strimziKafka.namespace }}.svc.cluster.local 9092; do
+                sleep 2
+              done
+              echo "Kafka is ready"
+      containers:
+        - name: json-ingestor
+          image: "{{ .Values.jsonIngestor.image.repository }}:{{ .Values.jsonIngestor.image.tag }}"
+          imagePullPolicy: {{ .Values.jsonIngestor.image.pullPolicy }}
+          ports:
+            - name: metrics
+              containerPort: 9091
+          env:
+            - name: APP_KAFKA_BOOTSTRAP_SERVERS
+              value: {{ .Values.strimziKafka.bootstrapServers | default (printf "%s-kafka-bootstrap.%s.svc.cluster.local:9092" .Values.strimziKafka.clusterName .Values.strimziKafka.namespace) | quote }}
+            - name: APP_KAFKA_TOPIC
+              value: "json-ingest"
+            - name: APP_KAFKA_GROUP_ID
+              value: "json-ingestor"
+            - name: APP_KAFKA_ENABLED
+              value: "true"
+            - name: APP_KAFKA_SECURITY_PROTOCOL
+              value: "PLAINTEXT"
+            - name: APP_DATASOURCE_URL
+              value: "jdbc:postgresql://{{ include "simple-ingest.fullname" . }}-postgres:5432/{{ .Values.postgres.auth.database }}"
+            - name: APP_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "simple-ingest.fullname" . }}-postgres
+                  key: username
+            - name: APP_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "simple-ingest.fullname" . }}-postgres
+                  key: password
+          resources:
+            {{- toYaml .Values.jsonIngestor.resources | nindent 12 }}
+{{- end }}

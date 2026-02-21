@@ -1,0 +1,7 @@
+apiVersion: v2
+name: simple-ingest
+description: Simple Ingest Service - Goober REST API + JSON Ingestor
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+kubeVersion: ">=1.24.0"

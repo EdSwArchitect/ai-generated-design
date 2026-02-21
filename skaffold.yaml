@@ -1,0 +1,42 @@
+apiVersion: skaffold/v4beta11
+kind: Config
+metadata:
+  name: simple-ingest
+
+build:
+  artifacts:
+    - image: goober-service
+      context: .
+      docker:
+        dockerfile: goober-service/Dockerfile
+    - image: json-ingestor
+      context: .
+      docker:
+        dockerfile: json-ingestor/Dockerfile
+
+deploy:
+  helm:
+    releases:
+      - name: simple-ingest
+        chartPath: helm/simple-ingest
+        skipBuildDependencies: false
+        setValueTemplates:
+          gooberService.image.repository: "{{.IMAGE_REPO_goober_service}}"
+          gooberService.image.tag: "{{.IMAGE_TAG_goober_service}}"
+          jsonIngestor.image.repository: "{{.IMAGE_REPO_json_ingestor}}"
+          jsonIngestor.image.tag: "{{.IMAGE_TAG_json_ingestor}}"
+        setValues:
+          gooberService.image.pullPolicy: IfNotPresent
+          jsonIngestor.image.pullPolicy: IfNotPresent
+        wait: true
+        createNamespace: true
+
+profiles:
+  - name: kind
+    deploy:
+      helm:
+        releases:
+          - name: simple-ingest
+            setValues:
+              gooberService.image.pullPolicy: Never
+              jsonIngestor.image.pullPolicy: Never

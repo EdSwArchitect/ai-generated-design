@@ -1,0 +1,25 @@
+{{- if .Values.prometheus.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "simple-ingest.fullname" . }}-prometheus
+  labels:
+    {{- include "simple-ingest.labels" . | nindent 4 }}
+    app.kubernetes.io/component: prometheus
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+
+    scrape_configs:
+      - job_name: "goober-service"
+        static_configs:
+          - targets: ["{{ include "simple-ingest.fullname" . }}-goober:{{ .Values.gooberService.service.metricsPort }}"]
+        metrics_path: /metrics
+
+      - job_name: "json-ingestor"
+        static_configs:
+          - targets: ["{{ include "simple-ingest.fullname" . }}-ingestor:{{ .Values.jsonIngestor.service.metricsPort }}"]
+        metrics_path: /metrics
+{{- end }}

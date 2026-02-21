@@ -1,0 +1,6 @@
+/Users/edwinbrown/ai-playground/generated-design-java/json-ingestor/src/main/java/com/goober/ingestor/JsonIngestorMain.java
+/Users/edwinbrown/ai-playground/generated-design-java/json-ingestor/src/main/java/com/goober/ingestor/config/AppConfig.java
+/Users/edwinbrown/ai-playground/generated-design-java/json-ingestor/src/main/java/com/goober/ingestor/consumer/JsonIngestConsumer.java
+/Users/edwinbrown/ai-playground/generated-design-java/json-ingestor/src/main/java/com/goober/ingestor/metrics/MetricsServer.java
+/Users/edwinbrown/ai-playground/generated-design-java/json-ingestor/src/main/java/com/goober/ingestor/repository/GooberRecordRepository.java
+/Users/edwinbrown/ai-playground/generated-design-java/json-ingestor/src/main/java/com/goober/ingestor/schema/DatabaseSchemaInitializer.java

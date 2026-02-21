@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: goober-service
+  main:
+    web-application-type: reactive
+
+goober:
+  read-datasource:
+    url: ${READ_DATABASE_URL:jdbc:postgresql://localhost:5432/goober}
+  write-datasource:
+    url: ${WRITE_DATABASE_URL:jdbc:postgresql://localhost:5432/goober}
+  datasource:
+    username: ${DB_USERNAME:goober}
+    password: ${DB_PASSWORD:goober_secret}
+    driver-class: org.postgresql.Driver
+
+server:
+  port: ${PORT:3000}

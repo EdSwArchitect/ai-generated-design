@@ -1,0 +1,132 @@
+# Kafka (SASL Plain) + PostgreSQL + Goober + JSON Ingestor + Prometheus + Grafana for local development
+
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+      - "29092:29092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: SASL_PLAINTEXT:SASL_PLAINTEXT,SASL_INTERNAL:SASL_PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: SASL_PLAINTEXT://localhost:9092,SASL_INTERNAL://kafka:29092,PLAINTEXT://localhost:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: SASL_PLAINTEXT
+      KAFKA_SASL_ENABLED_MECHANISMS: PLAIN
+      KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL: PLAIN
+      KAFKA_LISTENERS: SASL_PLAINTEXT://0.0.0.0:9092,SASL_INTERNAL://0.0.0.0:29092,PLAINTEXT://0.0.0.0:9093
+      KAFKA_OPTS: "-Djava.security.auth.login.config=/etc/kafka/kafka_server_jaas.conf"
+    volumes:
+      - ./kafka_server_jaas.conf:/etc/kafka/kafka_server_jaas.conf:ro
+
+  kafka-topic-init:
+    image: confluentinc/cp-kafka:7.5.0
+    depends_on:
+      - kafka
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo 'Creating topic json-ingest...'
+        kafka-topics --create --if-not-exists --topic json-ingest \
+          --bootstrap-server kafka:29092 \
+          --command-config /etc/kafka/client.properties
+        echo 'Topic ready.'
+    volumes:
+      - ./kafka_client.properties:/etc/kafka/client.properties:ro
+
+  postgres:
+    image: postgres:17.8-alpine
+    environment:
+      POSTGRES_USER: goober
+      POSTGRES_PASSWORD: goober_secret
+      POSTGRES_DB: goober
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U goober -d goober"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  goober-service:
+    build:
+      context: .
+      dockerfile: goober-service/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+      - "9090:9090"
+    environment:
+      GOOBER_READ_DATASOURCE_URL: jdbc:postgresql://postgres:5432/goober
+      GOOBER_WRITE_DATASOURCE_URL: jdbc:postgresql://postgres:5432/goober
+      GOOBER_DATASOURCE_USERNAME: goober
+      GOOBER_DATASOURCE_PASSWORD: goober_secret
+
+  json-ingestor:
+    build:
+      context: .
+      dockerfile: json-ingestor/Dockerfile
+    depends_on:
+      - postgres
+      - kafka-topic-init
+    ports:
+      - "9091:9091"
+    environment:
+      APP_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      APP_KAFKA_TOPIC: json-ingest
+      APP_KAFKA_GROUP_ID: json-ingestor
+      APP_KAFKA_ENABLED: "true"
+      APP_KAFKA_SECURITY_PROTOCOL: SASL_PLAINTEXT
+      APP_KAFKA_SASL_USERNAME: ingestor
+      APP_KAFKA_SASL_PASSWORD: ingestor-secret
+      APP_DATASOURCE_URL: jdbc:postgresql://postgres:5432/goober
+      APP_DATASOURCE_USERNAME: goober
+      APP_DATASOURCE_PASSWORD: goober_secret
+
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    depends_on:
+      - goober-service
+      - json-ingestor
+    ports:
+      - "9099:9090"
+    volumes:
+      - ./prometheus/prometheus-docker.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.enable-lifecycle"
+
+  grafana:
+    image: grafana/grafana:11.0.0
+    depends_on:
+      - prometheus
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SERVER_HTTP_PORT: 3000
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+
+volumes:
+  postgres_data:
+  grafana_data:
