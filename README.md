@@ -8,14 +8,32 @@ Java 21 implementation matching the architecture from `Simple-Ingest-Service.exc
 
 ## Tech Stack
 
+**Backend**
 - **Java 21**
 - **Maven**
 - **Vert.x** (Netty) – no Spring or Quarkus
 - **SmallRye Config** – configuration
 - **Micrometer** – Prometheus metrics
+- **Logback** – structured logging
 - **Kafka** client (SASL Plain or SASL_SSL)
-- **PostgreSQL** (HikariCP + JDBC)
+- **PostgreSQL 17** (HikariCP + JDBC)
 - **JUnit 5** with Testcontainers
+
+**Frontend**
+- **React 19**
+- **Vite 7**
+- **Auth0** – OAuth (optional; dev mode without)
+
+**Observability**
+- **Prometheus** – metrics scraped from Goober and JSON Ingestor
+- **Grafana** – dashboards for ingest rate, API latency, and Goober UI metrics
+
+**Infra & Deployment**
+- **Docker** + **Docker Compose**
+- **Kind** – local Kubernetes
+- **Helm** – chart for PostgreSQL, Strimzi Kafka, services, Prometheus, Grafana
+- **Skaffold** – iterative dev with auto-rebuild/redeploy
+- **Strimzi** – Kafka operator (KRaft, no ZooKeeper)
 
 ## Prerequisites
 

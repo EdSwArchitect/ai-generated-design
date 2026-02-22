@@ -2,6 +2,14 @@
 
 React frontend for managing goober records. Supports OAuth (Auth0) for authentication.
 
+## Tech Stack
+
+- **React 19**
+- **Vite 7**
+- **React Router 7**
+- **Auth0 React SDK** – OAuth (optional; runs in dev mode without)
+- **ESLint**
+
 ## Features
 
 - **List all entries** – View all records from the database with pagination (50 per page)
